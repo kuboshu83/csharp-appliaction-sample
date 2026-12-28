@@ -24,29 +24,60 @@ internal class Program
             )
             .ValidateOnStart();
 
+        builder.Services.AddOptions<DatabaseOptions>("users")
+            .Bind(builder.Configuration.GetSection("databases:users"))
+            .Validate(
+                options => !string.IsNullOrEmpty(options.Host),
+                "host name cannot be null or empty"
+            )
+            .Validate(
+                options => !string.IsNullOrEmpty(options.DbName),
+                "database name cannot be null or empty"
+            )
+            .Validate(
+                options => options.Timeout > 0,
+                "timeout must be greater than zero"
+            )
+            .ValidateOnStart();
+
+        builder.Services.AddOptions<DatabaseOptions>("groups")
+            .Bind(builder.Configuration.GetSection("databases:groups"))
+            .Validate(
+                options => !string.IsNullOrEmpty(options.Host),
+                "host name cannot be null or empty"
+            )
+            .Validate(
+                options => !string.IsNullOrEmpty(options.DbName),
+                "database name cannot be null or empty"
+            )
+            .Validate(
+                options => options.Timeout > 0,
+                "timeout must be greater than zero"
+            )
+            .ValidateOnStart();
 
         builder.Services.AddSingleton<MyClass>();
+        builder.Services.AddSingleton<UserRepository>(sp =>
+        {
+            var options = sp.GetRequiredService<IOptionsMonitor<DatabaseOptions>>();
+            var connectionString = new ConnectionStringBuilder(options.Get("users")).Build();
+            var logger = sp.GetRequiredService<ILogger<UserRepository>>();
+            return new UserRepository(connectionString, logger);
+        });
+        builder.Services.AddSingleton<GroupRepository>(sp =>
+        {
+            var options = sp.GetRequiredService<IOptionsMonitor<DatabaseOptions>>();
+            var connectionString = new ConnectionStringBuilder(options.Get("groups")).Build();
+            var logger = sp.GetRequiredService<ILogger<GroupRepository>>();
+            return new GroupRepository(connectionString, logger);
+        });
         var host = builder.Build();
 
         var app = host.Services.GetRequiredService<MyClass>();
         app.Execute();
-    }
-}
-
-public sealed class MyClass
-{
-    private readonly ILogger _logger;
-    private readonly IOptions<ApplicationOptions> _options;
-
-    public MyClass(IOptions<ApplicationOptions> options, ILogger<MyClass> logger)
-    {
-        _logger = logger;
-        _options = options;
-    }
-
-    public void Execute()
-    {
-        var name = _options.Value.Name;
-        _logger.LogInformation("Hello, {Name}!", name);
+        var userRepository = host.Services.GetRequiredService<UserRepository>();
+        userRepository.Save();
+        var groupRepository = host.Services.GetRequiredService<GroupRepository>();
+        groupRepository.Save();
     }
 }
