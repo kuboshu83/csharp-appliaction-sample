@@ -18,43 +18,15 @@ internal class Program
         // 設定ファイル読み込み
         builder.Services.AddOptions<ApplicationOptions>()
             .Bind(builder.Configuration.GetSection("Application"))
-            .Validate(
-                options => !string.IsNullOrEmpty(options.Name),
-                "name cannot be null or empty"
-            )
-            .ValidateOnStart();
+            .ValidateDataAnnotations();
 
         builder.Services.AddOptions<DatabaseOptions>("users")
             .Bind(builder.Configuration.GetSection("databases:users"))
-            .Validate(
-                options => !string.IsNullOrEmpty(options.Host),
-                "host name cannot be null or empty"
-            )
-            .Validate(
-                options => !string.IsNullOrEmpty(options.DbName),
-                "database name cannot be null or empty"
-            )
-            .Validate(
-                options => options.Timeout > 0,
-                "timeout must be greater than zero"
-            )
-            .ValidateOnStart();
+            .ValidateDataAnnotations();
 
         builder.Services.AddOptions<DatabaseOptions>("groups")
             .Bind(builder.Configuration.GetSection("databases:groups"))
-            .Validate(
-                options => !string.IsNullOrEmpty(options.Host),
-                "host name cannot be null or empty"
-            )
-            .Validate(
-                options => !string.IsNullOrEmpty(options.DbName),
-                "database name cannot be null or empty"
-            )
-            .Validate(
-                options => options.Timeout > 0,
-                "timeout must be greater than zero"
-            )
-            .ValidateOnStart();
+            .ValidateDataAnnotations();
 
         builder.Services.AddSingleton<MyClass>();
         builder.Services.AddSingleton<UserRepository>(sp =>
