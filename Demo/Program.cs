@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.CommandLine;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -9,6 +10,13 @@ namespace Demo;
 internal class Program
 {
     private static void Main(string[] args)
+    {
+        var rootCommand = new RootCommand("application for demo");
+        rootCommand.SetAction(parseResult => { RunApplication(args); });
+        var parseResult = rootCommand.Parse(args).Invoke();
+    }
+
+    private static void RunApplication(string[] args)
     {
         var builder = Host.CreateApplicationBuilder(args);
         SetupLogger(builder);
