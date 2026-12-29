@@ -12,13 +12,13 @@ internal class Program
     private static void Main(string[] args)
     {
         var rootCommand = new RootCommand("application for demo");
-        rootCommand.SetAction(parseResult => { RunApplication(args); });
+        rootCommand.SetAction(parseResult => { RunApplication(); });
         var parseResult = rootCommand.Parse(args).Invoke();
     }
 
-    private static void RunApplication(string[] args)
+    private static void RunApplication()
     {
-        var builder = Host.CreateApplicationBuilder(args);
+        var builder = Host.CreateApplicationBuilder();
         SetupLogger(builder);
         SetupOptions(builder);
         SetupServices(builder);
