@@ -7,12 +7,15 @@ public sealed class ApplicationOptions
 {
     [Required]
     [RegularExpression(@"^.*demo.*$")]
+    [ConfigurationKeyName("host_name")]
     public string? Name { get; set; }
 }
 
 public sealed class DatabaseOptions
 {
-    [Required] public string? Host { get; set; }
+    [Required]
+    [ConfigurationKeyName("host_name")]
+    public string? Host { get; set; }
 
     [Required]
     [ConfigurationKeyName("db_name")]

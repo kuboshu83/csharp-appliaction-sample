@@ -26,10 +26,6 @@ internal class Program
 
         var app = host.Services.GetRequiredService<MyClass>();
         app.Execute();
-        var userRepository = host.Services.GetRequiredService<UserRepository>();
-        userRepository.Save();
-        var groupRepository = host.Services.GetRequiredService<GroupRepository>();
-        groupRepository.Save();
     }
 
     private static void SetupLogger(HostApplicationBuilder builder)
@@ -41,7 +37,7 @@ internal class Program
     private static void SetupOptions(HostApplicationBuilder builder)
     {
         builder.Services.AddOptions<ApplicationOptions>()
-            .Bind(builder.Configuration.GetSection("Application"))
+            .Bind(builder.Configuration.GetSection("application"))
             .ValidateDataAnnotations();
 
         builder.Services.AddOptions<DatabaseOptions>("users")
@@ -58,15 +54,15 @@ internal class Program
         builder.Services.AddSingleton<MyClass>();
         builder.Services.AddSingleton<UserRepository>(sp =>
         {
-            var options = sp.GetRequiredService<IOptionsMonitor<DatabaseOptions>>();
-            var connectionString = new ConnectionStringBuilder(options.Get("users")).Build();
+            var options = sp.GetRequiredService<IOptionsMonitor<DatabaseOptions>>().Get("users");
+            var connectionString = new ConnectionStringBuilder(options).Build();
             var logger = sp.GetRequiredService<ILogger<UserRepository>>();
             return new UserRepository(connectionString, logger);
         });
         builder.Services.AddSingleton<GroupRepository>(sp =>
         {
-            var options = sp.GetRequiredService<IOptionsMonitor<DatabaseOptions>>();
-            var connectionString = new ConnectionStringBuilder(options.Get("groups")).Build();
+            var options = sp.GetRequiredService<IOptionsMonitor<DatabaseOptions>>().Get("groups");
+            var connectionString = new ConnectionStringBuilder(options).Build();
             var logger = sp.GetRequiredService<ILogger<GroupRepository>>();
             return new GroupRepository(connectionString, logger);
         });

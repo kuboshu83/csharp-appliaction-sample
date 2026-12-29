@@ -2,16 +2,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Demo;
 
-public sealed class UserRepository
+public sealed class UserRepository(string connectionString, ILogger<UserRepository> logger)
 {
-    private readonly string _connectionString;
-    private readonly ILogger _logger;
-
-    public UserRepository(string connectionString, ILogger<UserRepository> logger)
-    {
-        _connectionString = connectionString;
-        _logger = logger;
-    }
+    private readonly string _connectionString = connectionString;
+    private readonly ILogger _logger = logger;
 
     public void Save()
     {
@@ -20,16 +14,10 @@ public sealed class UserRepository
     }
 }
 
-public sealed class GroupRepository
+public sealed class GroupRepository(string connectionString, ILogger<GroupRepository> logger)
 {
-    private readonly string _connectionString;
-    private readonly ILogger _logger;
-
-    public GroupRepository(string connectionString, ILogger<GroupRepository> logger)
-    {
-        _connectionString = connectionString;
-        _logger = logger;
-    }
+    private readonly string _connectionString = connectionString;
+    private readonly ILogger _logger = logger;
 
     public void Save()
     {
