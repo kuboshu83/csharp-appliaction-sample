@@ -29,12 +29,7 @@ public sealed class GenericHostHandler
 
     private void SetupOptions(CommandLineOptions options)
     {
-        var commandLineOptions = new Dictionary<string, string?>();
-        if (options.UsersDbHostName != null) commandLineOptions["databases:users:host_name"] = options.UsersDbHostName;
-        if (options.GroupsDbHostName != null)
-            commandLineOptions["databases:groups:host_name"] = options.GroupsDbHostName;
-        _builder.Configuration.AddInMemoryCollection(commandLineOptions);
-
+        _builder.Configuration.AddInMemoryCollection(options.Parse());
         _builder.Services.AddOptions<ApplicationOptions>()
             .Bind(_builder.Configuration.GetSection("application"))
             .ValidateDataAnnotations();
@@ -65,5 +60,16 @@ public sealed class GenericHostHandler
             var logger = sp.GetRequiredService<ILogger<GroupRepository>>();
             return new GroupRepository(connectionString, logger);
         });
+    }
+}
+
+public static class CommandLineOptionsExtension
+{
+    public static Dictionary<string, string?> Parse(this CommandLineOptions options)
+    {
+        var result = new Dictionary<string, string?>();
+        if (options.UsersDbHostName != null) result["databases:users:host_name"] = options.UsersDbHostName;
+        if (options.GroupsDbHostName != null) result["databases:groups:host_name"] = options.GroupsDbHostName;
+        return result;
     }
 }
