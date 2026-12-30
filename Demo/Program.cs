@@ -1,5 +1,4 @@
-﻿using System.CommandLine;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -12,26 +11,15 @@ internal class Program
 {
     private static void Main(string[] args)
     {
-        var rootCommand = new RootCommand("application for demo");
-        var usersDb = new Option<string>("--user_db")
-        {
-            Description = "users database host name",
-            Required = false
-        };
-        rootCommand.Options.Add(usersDb);
-        rootCommand.SetAction(parseResult =>
-        {
-            var dbName = parseResult.GetValue(usersDb);
-            RunApplication(dbName);
-        });
-        var parseResult = rootCommand.Parse(args).Invoke();
+        var commandLineHandler = new CommandLineHandler(args);
+        commandLineHandler.Execute(options => { RunApplication(options); });
     }
 
-    private static void RunApplication(string? dbName)
+    private static void RunApplication(CommandLineOptions options)
     {
         var builder = Host.CreateApplicationBuilder();
         SetupLogger(builder);
-        SetupOptions(builder, dbName);
+        SetupOptions(builder, options);
         SetupServices(builder);
         var host = builder.Build();
 
@@ -45,10 +33,12 @@ internal class Program
         builder.Logging.AddNLog();
     }
 
-    private static void SetupOptions(HostApplicationBuilder builder, string? dbName)
+    private static void SetupOptions(HostApplicationBuilder builder, CommandLineOptions options)
     {
         var commandLineOptions = new Dictionary<string, string?>();
-        if (dbName != null) commandLineOptions["databases:users:host_name"] = dbName;
+        if (options.UsersDbHostName != null) commandLineOptions["databases:users:host_name"] = options.UsersDbHostName;
+        if (options.GroupsDbHostName != null)
+            commandLineOptions["databases:groups:host_name"] = options.GroupsDbHostName;
         builder.Configuration.AddInMemoryCollection(commandLineOptions);
 
         builder.Services.AddOptions<ApplicationOptions>()
